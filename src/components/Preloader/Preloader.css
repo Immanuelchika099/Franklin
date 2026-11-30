@@ -78,3 +78,27 @@
     opacity: 0;
   }
 }
+
+.preloader__label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .12em;
+  margin-bottom: .12em;
+}
+
+.preloader__name {
+  color: #f4f3ee;
+  font-size: clamp(1.8rem, 2.6vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.preloader__role {
+  color: rgba(244, 243, 238, .58);
+  font-size: clamp(1.1rem, 1.35vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: .015em;
+}

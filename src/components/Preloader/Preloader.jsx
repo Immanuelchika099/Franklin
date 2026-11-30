@@ -103,7 +103,7 @@ function Preloader({ onComplete }) {
     >
       <div className="preloader__row" aria-hidden="true">
         <p className="preloader__count" ref={countRef}>0</p>
-        <p className="preloader__label">Franklin — Portfolio</p>
+        <div className="preloader__label"><span className="preloader__name">Franklin</span><span className="preloader__role">Creative Developer</span></div>
       </div>
       <span className="preloader__sr-only">Loading</span>
     </div>
