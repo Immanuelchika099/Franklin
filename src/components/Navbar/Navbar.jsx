@@ -160,7 +160,11 @@ function Navbar() {
               window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
             }}
           >
-            IMAN
+            <svg className="navbar__brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M17 10h36v10H28v11h22v10H28v13H17z" fill="currentColor" />
+              <path d="M17 10h36" fill="none" stroke="#a5a5a5" strokeWidth="2" />
+            </svg>
+            <span className="sr-only">Franklin Sylva home</span>
           </button>
 
           <nav className="navbar__links">

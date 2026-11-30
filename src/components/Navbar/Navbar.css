@@ -1,7 +1,10 @@
 .navbar{position:fixed;top:2rem;left:50%;z-index:100;width:min(100% - 4rem,128rem);height:6.4rem;transform:translate3d(-50%,0,0);opacity:0}
 .navbar__pill{position:relative;width:100%;height:100%;padding:0 1.1rem 0 2rem;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:2.4rem;background:#0a0a0a;border:1px solid rgba(255,255,255,.14);border-radius:999px;box-shadow:0 1.8rem 5rem rgba(0,0,0,.5)}
 .navbar__brand,.navbar__links button,.navbar__menu{border:0;background:none;color:inherit;cursor:pointer}
-.navbar__brand{justify-self:start;font:700 1.7rem var(--display);letter-spacing:-.04em}
+.navbar__brand{justify-self:start;display:flex;align-items:center;justify-content:center;width:4.2rem;height:4.2rem;padding:0;color:#d0d0d0;transition:color .3s ease,transform .3s ease}
+.navbar__brand:hover{color:#fff;transform:translateY(-1px)}
+.navbar__brand-mark{display:block;width:3.5rem;height:3.5rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .navbar__links{display:flex;justify-content:center;gap:2.8rem}
 .navbar__links button{font:500 1.3rem var(--mono);letter-spacing:.08em;color:var(--muted);transition:color .3s var(--ease)}
 .navbar__links button:hover{color:var(--text)}
