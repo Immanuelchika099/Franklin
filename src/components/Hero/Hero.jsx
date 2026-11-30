@@ -36,13 +36,13 @@ function Hero() {
     <section className="hero" id="home" ref={root}>
       <HeroGradient />
       <div className="section-inner hero__inner">
-        <div className="hero__eyebrow"><span>SOFTWARE ENGINEER / CREATIVE DEVELOPER</span></div>
+        <div className="hero__eyebrow"><span>FRONTEND DEVELOPER / PORT HARCOURT, NIGERIA</span></div>
         <h1>
           <span className="hero__line-wrap"><span className="hero__line">I BUILD</span></span>
-          <span className="hero__line-wrap"><span className="hero__line hero__line--indent">WEBSITES &amp;</span></span>
-          <span className="hero__line-wrap"><span className="hero__line">WEB APPS.</span></span>
+          <span className="hero__line-wrap"><span className="hero__line hero__line--indent">WEBSITES</span></span>
+          <span className="hero__line-wrap"><span className="hero__line">THAT WORK.</span></span>
         </h1>
-        <div className="hero__meta"><p>WEBSITES · WEB APPS · AI</p></div>
+        <div className="hero__meta"><p>THOUGHTFUL WEBSITES · MADE WITH CARE</p></div>
         <button className="hero__scroll" type="button" onClick={scrollToNext} aria-label="Scroll down to explore">
           <span className="hero__scroll-label">SCROLL DOWN TO EXPLORE</span>
           <span className="hero__scroll-arrow" aria-hidden="true">

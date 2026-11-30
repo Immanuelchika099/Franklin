@@ -7,7 +7,6 @@ const links = [
   ["02", "ABOUT", "about"],
   ["03", "SERVICES", "services"],
   ["04", "CONTACT", "contact"],
-  ["05", "RESUME", "resume"],
 ];
 
 function Navbar() {
@@ -133,11 +132,6 @@ function Navbar() {
   function goTo(id) {
     setOpen(false);
 
-    if (id === "resume") {
-      window.open("/resume.pdf", "_blank", "noopener,noreferrer");
-      return;
-    }
-
     if (id === "about") {
       window.history.pushState({}, "", "/about");
       window.scrollTo(0, 0);
@@ -173,17 +167,12 @@ function Navbar() {
             {links.map(([num, label, id]) => (
               <button key={id} onClick={() => goTo(id)}>
                 {label}
-                {id === "resume" ? (
-                  <svg className="navbar__resume-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M7 17 17 7M7 7h10v10" />
-                  </svg>
-                ) : null}
               </button>
             ))}
           </nav>
 
           <div className="navbar__availability">
-            <i /> AVAILABLE FOR SELECT PROJECTS
+            <i /> OPEN TO OPPORTUNITIES
           </div>
 
           <button
@@ -191,7 +180,7 @@ function Navbar() {
             onClick={() => setOpen((value) => !value)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            aria-controls="iman-site-menu"
+            aria-controls="franklin-site-menu"
           >
             <span />
             <span />
@@ -201,7 +190,7 @@ function Navbar() {
 
       <div
         ref={menuPanel}
-        id="iman-site-menu"
+        id="franklin-site-menu"
         className="navbar__menu-panel"
         aria-hidden={!open}
         inert={!open}
@@ -229,9 +218,9 @@ function Navbar() {
             </nav>
 
             <div className="navbar__menu-footer">
-              <span>IMAN CHIKA</span>
-              <span>INDEPENDENT DESIGNER & DEVELOPER</span>
-              <span>PORT HARCOURT, NG</span>
+              <span>FRANKLIN SYLVA</span>
+              <span>FRONTEND DEVELOPER</span>
+              <span>PORT HARCOURT, NIGERIA</span>
             </div>
           </div>
         </div>
