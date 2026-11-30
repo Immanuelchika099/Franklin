@@ -8,26 +8,26 @@ gsap.registerPlugin(ScrollTrigger);
 const services = [
   {
     number: "01",
-    title: "WEBSITE DEVELOPMENT",
-    description: "Websites that make brands stand out.",
+    title: "WEBSITES",
+    description: "A clear, well-made website that gives your business a strong place online.",
     icon: "globe",
   },
   {
     number: "02",
-    title: "WEB APPLICATIONS",
-    description: "Digital products built for real use.",
+    title: "ONLINE EXPERIENCES",
+    description: "Useful pages and features that make it easy for people to find what they need.",
     icon: "app",
   },
   {
     number: "03",
-    title: "E-COMMERCE",
-    description: "Online stores designed to convert.",
+    title: "WEBSITE REFRESHES",
+    description: "A thoughtful update when your current website no longer feels right.",
     icon: "bag",
   },
   {
     number: "04",
-    title: "AI INTEGRATION",
-    description: "Useful AI, built into your product.",
+    title: "ONGOING SUPPORT",
+    description: "Help keeping your website up to date as your needs change.",
     icon: "sparkles",
   },
 ];
@@ -174,8 +174,8 @@ function Tech() {
       <div className="section-inner">
         <div className="tech__intro">
           <div>
-            <span className="section-kicker">SERVICES</span>
-            <h2>BUILT FOR<br /><em>WHAT'S NEXT.</em></h2>
+            <span className="section-kicker">HOW I CAN HELP</span>
+            <h2>GOOD WORK<br /><em>STARTS HERE.</em></h2>
           </div>
         </div>
 
@@ -199,21 +199,7 @@ function Tech() {
         </div>
         <a className="services-cta" href="/start-a-project">LET'S TALK <ArrowUpRight /></a>
 
-        <div className="tech__tools">
-          <div className="tech__tools-label">
-            <span className="section-kicker">THE TOOLKIT</span>
-          </div>
-          <div className="tech__viewport" ref={viewport} aria-label="Technologies I work with">
-            <div className="tech__words" ref={track}>
-              {repeated.map(([name, type], i) => (
-                <div className="tech__item" key={name + i}>
-                  <div className="tech__icon"><Icon type={type} /></div>
-                  <span>{name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+
       </div>
     </section>
   );

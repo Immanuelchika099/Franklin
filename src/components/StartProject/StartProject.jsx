@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { supabase } from "../../lib/supabase";
 import "./StartProject.css";
 
 function StartProject() {
@@ -24,19 +23,18 @@ function StartProject() {
       details: formData.get("details")?.toString().trim() || null,
     };
 
-    const { error } = await supabase
-      .from("portfolio_project_inquiries")
-      .insert(inquiry);
-
-    if (error) {
-      console.error("Project inquiry submission failed:", error);
-      setStatus("Something went wrong. Please try again or send me an email.");
-      setSubmitting(false);
-      return;
-    }
-
-    form.reset();
-    setStatus("Thanks — your project inquiry has been sent.");
+    const subject = encodeURIComponent("Project enquiry from " + inquiry.name);
+    const body = encodeURIComponent(
+      "Name: " + inquiry.name + "\n" +
+      "Email: " + inquiry.email + "\n" +
+      "Project type: " + inquiry.project_type + "\n" +
+      "Budget: " + inquiry.budget + "\n" +
+      "Timeline: " + inquiry.timeline + "\n\n" +
+      "Project details:\n" + inquiry.description + "\n\n" +
+      "Additional notes:\n" + (inquiry.details || "None")
+    );
+    window.location.href = "mailto:franklinsylva007@gmail.com?subject=" + subject + "&body=" + body;
+    setStatus("Your email app is opening with the project details. Please send the message from there.");
     setSubmitting(false);
   }
 
@@ -55,9 +53,7 @@ function StartProject() {
             <em>LET'S BUILD IT.</em>
           </h1>
           <p>
-            Tell me what you need to build — a website, web app, e-commerce
-            experience or AI integration. Share the goal, the rough scope and
-            what success looks like. I'll take a look and get back to you.
+            Tell me a little about what you have in mind, who it's for and what you'd like the website to help you do. I'll take a look and get back to you.
           </p>
         </div>
 
@@ -139,7 +135,7 @@ function StartProject() {
           </label>
 
           <button type="submit" disabled={submitting}>
-            {submitting ? "SENDING..." : "SEND PROJECT INQUIRY"}
+            {submitting ? "SENDING..." : "CONTINUE WITH EMAIL"}
             <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
           </button>
 
@@ -147,7 +143,7 @@ function StartProject() {
 
           <div className="start-project__email">
             <span>DON'T LIKE FORMS?</span>
-            <a href="mailto:imanwahmed367@gmail.com">
+            <a href="mailto:franklinsylva007@gmail.com">
               SEND AN EMAIL <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
             </a>
           </div>

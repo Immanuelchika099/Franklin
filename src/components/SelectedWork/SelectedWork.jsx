@@ -195,10 +195,10 @@ function SelectedWork() {
           <div>
             <h2><span className="work-heading__line"><span className="work-heading__line-inner">SELECTED</span></span><span className="work-heading__line"><em className="work-heading__line-inner">WORKS.</em></span></h2>
           </div>
-          <a className="github-link" href="https://github.com/Immanuelchika099" target="_blank" rel="noreferrer" aria-label="IMAN GitHub"><GitHubIcon /></a>
+          <a className="github-link" href="mailto:franklinsylva007@gmail.com" aria-label="Contact Franklin"><ExternalIcon /></a>
         </div>
 
-        <div className="work-stack">
+        {projectCards.length > 0 ? <div className="work-stack">
           {projectCards.map((project, index) => (
             <ProjectCard
               key={project.index}
@@ -211,9 +211,9 @@ function SelectedWork() {
               scheduleScrollRefresh={scheduleScrollRefresh}
             />
           ))}
-        </div>
+        </div> : <p className="work-empty">Franklin’s selected work will be added here.</p>}
       </div>
-      <a className="all-projects-button" href="https://github.com/Immanuelchika099" target="_blank" rel="noreferrer">VIEW ALL PROJECTS <ExternalIcon /></a>
+      {projectCards.length > 0 && <a className="all-projects-button" href="mailto:franklinsylva007@gmail.com">GET IN TOUCH <ExternalIcon /></a>}
       {cursorEnabled && <div className="work-cursor" ref={cursorRef} aria-hidden="true">View</div>}
     </section>
   );
