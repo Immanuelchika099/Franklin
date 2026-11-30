@@ -4,7 +4,6 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import './App.css'
-import franklinPortrait from './assets/franklin-portrait.webp'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -114,7 +113,6 @@ function App() {
           <div className="hero-image-frame">
             <div className="image-caption"><span>FIG. 01</span><span>FRANKLIN SYLVA — PORTRAIT</span></div>
             <div className="portrait-placeholder">
-              <img className="franklin-portrait" src={franklinPortrait} alt="Franklin Sylva in a green traditional outfit" />
               <div className="portrait-copy"><span>THE PERSON BEHIND THE PIXELS</span><strong>MADE OF<br /><em>MORE.</em></strong></div>
               <div className="portrait-mark"><Asterisk size={54} strokeWidth={1} /></div>
               <div className="portrait-foot"><span>FRANKLIN SYLVA</span><span>PORT HARCOURT, NIGERIA</span></div>
