@@ -1,1 +1,80 @@
-.preloader{position:fixed;inset:0;z-index:10000;background:#000;color:var(--text);display:grid;grid-template-rows:auto 1fr auto;padding:2.4rem 3rem;clip-path:inset(0)}.preloader__top,.preloader__bottom{display:flex;justify-content:space-between;font:1.1rem var(--mono);letter-spacing:.08em;color:var(--muted)}.preloader__center{display:grid;place-items:center;overflow:hidden}.preloader__center span{font:800 clamp(7rem,18vw,24rem)/.8 var(--display);letter-spacing:-.08em}@media(max-width:60rem){.preloader{padding:2rem 1.8rem}.preloader__top,.preloader__bottom{font-size:1rem}.preloader__top span:last-child{display:none}}
+.preloader {
+  --curtain-duration: 1100ms;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(1.5rem, 6.5vw, 4rem);
+  padding-bottom: calc(clamp(1.5rem, 6.5vw, 4rem) + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  color: #f4f3ee;
+  background: #0b0a0c;
+  will-change: transform;
+  transition: transform var(--curtain-duration) cubic-bezier(.76, 0, .24, 1);
+}
+
+.preloader--leaving {
+  transform: translate3d(0, -100%, 0);
+}
+
+.preloader__row {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(.9rem, 2.2vw, 1.6rem);
+}
+
+.preloader__count {
+  margin: 0;
+  padding-top: .06em;
+  font-family: var(--display), Impact, "Arial Narrow", sans-serif;
+  font-size: clamp(6.5rem, 28vw, 18rem);
+  font-weight: 800;
+  line-height: .8;
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
+}
+
+.preloader__label {
+  max-width: 9.5em;
+  margin: 0 0 .15em;
+  font-family: var(--body), sans-serif;
+  font-size: clamp(1.4rem, 1.6vw, 2rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+
+.preloader__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .preloader__row {
+    gap: 1rem;
+  }
+
+  .preloader__label {
+    max-width: 8em;
+    font-size: 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader {
+    transition: opacity .35s linear;
+  }
+
+  .preloader--leaving {
+    transform: none;
+    opacity: 0;
+  }
+}

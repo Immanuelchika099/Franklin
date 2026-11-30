@@ -1,1 +1,113 @@
-import{useLayoutEffect,useRef}from"react";import gsap from"gsap";import"./Preloader.css";function Preloader({onComplete}){const root=useRef(null),counter=useRef(null),name=useRef(null);useLayoutEffect(()=>{const ctx=gsap.context(()=>{const v={n:0};gsap.timeline({onComplete}).to(v,{n:100,duration:1.15,ease:"power2.out",onUpdate:()=>{if(counter.current)counter.current.textContent=String(Math.round(v.n)).padStart(2,"0")}}).fromTo(name.current,{yPercent:110},{yPercent:0,duration:.8,ease:"power4.out"},.05).to(name.current,{yPercent:-110,duration:.65,ease:"power4.in"},.95).to(root.current,{clipPath:"inset(0 0 100% 0)",duration:.85,ease:"power4.inOut"},1.05)},root);return()=>ctx.revert()},[onComplete]);return <div ref={root} className="preloader" aria-hidden="true"><div className="preloader__top"><span>FRANKLIN</span><span>PORTFOLIO / 2026</span></div><div className="preloader__center"><span ref={name}>FRANKLIN</span></div><div className="preloader__bottom"><span>FRONTEND DEVELOPER</span><span ref={counter}>00</span></div></div>}export default Preloader;
+import { useEffect, useRef } from "react";
+import "./Preloader.css";
+
+const COUNT_MS = 1200;
+const HOLD_MS = 200;
+const MAX_WAIT = 6000;
+const CURTAIN_MS = 1100;
+
+function waitForPage() {
+  return new Promise((resolve) => {
+    if (document.readyState === "complete") {
+      resolve();
+      return;
+    }
+
+    const finish = () => resolve();
+    window.addEventListener("load", finish, { once: true });
+    window.setTimeout(finish, MAX_WAIT);
+  });
+}
+
+function waitForFonts() {
+  if (!document.fonts?.ready) return Promise.resolve();
+  return Promise.race([
+    document.fonts.ready.catch(() => {}),
+    new Promise((resolve) => window.setTimeout(resolve, 700)),
+  ]);
+}
+
+function Preloader({ onComplete }) {
+  const loaderRef = useRef(null);
+  const countRef = useRef(null);
+
+  useEffect(() => {
+    const loader = loaderRef.current;
+    const counter = countRef.current;
+    if (!loader || !counter) return undefined;
+
+    let frame = 0;
+    let holdTimer = 0;
+    let fallbackTimer = 0;
+    let cancelled = false;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const countUp = () =>
+      new Promise((resolve) => {
+        const startedAt = performance.now();
+
+        const tick = (now) => {
+          if (cancelled) return resolve();
+          const progress = Math.min((now - startedAt) / COUNT_MS, 1);
+          const eased =
+            progress < 0.5
+              ? 4 * progress * progress * progress
+              : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+          counter.textContent = String(Math.round(eased * 100));
+          if (progress < 1) frame = window.requestAnimationFrame(tick);
+          else resolve();
+        };
+
+        frame = window.requestAnimationFrame(tick);
+      });
+
+    const finish = () => {
+      if (cancelled) return;
+      loader.classList.add("preloader--leaving");
+      fallbackTimer = window.setTimeout(() => {
+        if (!cancelled) onComplete?.();
+      }, reduceMotion ? 400 : CURTAIN_MS + 100);
+    };
+
+    const start = async () => {
+      await waitForFonts();
+      if (cancelled) return;
+
+      if (reduceMotion) counter.textContent = "100";
+      else await countUp();
+
+      await Promise.all([waitForPage(), new Promise((resolve) => {
+        holdTimer = window.setTimeout(resolve, reduceMotion ? 100 : HOLD_MS);
+      })]);
+
+      finish();
+    };
+
+    start();
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(holdTimer);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [onComplete]);
+
+  return (
+    <div
+      ref={loaderRef}
+      className="preloader"
+      role="status"
+      aria-label="Loading Franklin's portfolio"
+    >
+      <div className="preloader__row" aria-hidden="true">
+        <p className="preloader__count" ref={countRef}>0</p>
+        <p className="preloader__label">Franklin — Portfolio</p>
+      </div>
+      <span className="preloader__sr-only">Loading</span>
+    </div>
+  );
+}
+
+export default Preloader;
