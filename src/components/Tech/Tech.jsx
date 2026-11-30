@@ -83,85 +83,21 @@ function ArrowUpRight() {
 
 function Tech() {
   const root = useRef(null);
-  const viewport = useRef(null);
-  const track = useRef(null);
-  const setWidth = useRef(0);
-  const drag = useRef(null);
-  const paused = useRef(false);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const cards = gsap.utils.toArray(".service-card");
-      const techCards = gsap.utils.toArray(".tech__item");
-      const measure = () => { setWidth.current = track.current.scrollWidth / 3; };
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      measure();
+      gsap.fromTo(".tech__intro > *", { y: 24, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.7, stagger: 0.1, ease: "power3.out",
+        scrollTrigger: { trigger: root.current, start: "top 82%", once: true },
+      });
 
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      if (!reducedMotion) {
-        gsap.fromTo(".tech__intro > *", { y: 24, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.7, stagger: 0.1, ease: "power3.out",
-          scrollTrigger: { trigger: root.current, start: "top 82%", once: true },
-        });
-
-        gsap.fromTo(cards, { y: 24, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.65, stagger: 0.1, ease: "power3.out",
-          scrollTrigger: { trigger: ".services-grid", start: "top 86%", once: true },
-        });
-
-        gsap.fromTo(".tech__tools-label", { y: 20, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.6, ease: "power3.out",
-          scrollTrigger: { trigger: ".tech__tools", start: "top 88%", once: true },
-        });
-
-        gsap.fromTo(techCards, { y: 20, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.6, stagger: 0.035, ease: "power3.out",
-          scrollTrigger: { trigger: viewport.current, start: "top 90%", once: true },
-        });
-      }
-
-      const tick = () => {
-        if (!reducedMotion && !paused.current && setWidth.current) {
-          viewport.current.scrollLeft += 0.75;
-          if (viewport.current.scrollLeft >= setWidth.current) viewport.current.scrollLeft -= setWidth.current;
-        }
-      };
-      gsap.ticker.add(tick);
-
-      const down = (e) => {
-        drag.current = { x: e.clientX, last: viewport.current.scrollLeft };
-        paused.current = true;
-        viewport.current.classList.add("is-dragging");
-        viewport.current.setPointerCapture?.(e.pointerId);
-      };
-      const move = (e) => {
-        if (!drag.current) return;
-        viewport.current.scrollLeft = drag.current.last - (e.clientX - drag.current.x);
-        while (viewport.current.scrollLeft < 0) viewport.current.scrollLeft += setWidth.current;
-        while (viewport.current.scrollLeft >= setWidth.current) viewport.current.scrollLeft -= setWidth.current;
-      };
-      const up = () => {
-        drag.current = null;
-        paused.current = false;
-        viewport.current.classList.remove("is-dragging");
-      };
-
-      const view = viewport.current;
-      view.addEventListener("pointerdown", down);
-      view.addEventListener("pointermove", move);
-      view.addEventListener("pointerup", up);
-      view.addEventListener("pointercancel", up);
-      window.addEventListener("resize", measure);
-
-      return () => {
-        gsap.ticker.remove(tick);
-        view.removeEventListener("pointerdown", down);
-        view.removeEventListener("pointermove", move);
-        view.removeEventListener("pointerup", up);
-        view.removeEventListener("pointercancel", up);
-        window.removeEventListener("resize", measure);
-      };
+      gsap.fromTo(cards, { y: 24, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.65, stagger: 0.1, ease: "power3.out",
+        scrollTrigger: { trigger: ".services-grid", start: "top 86%", once: true },
+      });
     }, root);
 
     return () => ctx.revert();
