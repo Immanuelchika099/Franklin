@@ -1,194 +1,175 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, Asterisk, Menu, X, Copy, Check } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, X, Menu, Copy, Check, Asterisk } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
 import './App.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const projects = [
-  { number: '01', title: 'Selected work', type: 'A closer look at what I build', year: '2026', tone: 'project-one' },
-  { number: '02', title: 'More coming soon', type: 'New work is taking shape', year: '2026', tone: 'project-two' },
-  { number: '03', title: 'The next thing', type: 'Always building forward', year: '2026', tone: 'project-three' },
+const links = [
+  ['01', 'HOME', 'top'],
+  ['02', 'WORK', 'work'],
+  ['03', 'ABOUT', 'about'],
+  ['04', 'WHAT I DO', 'services'],
+  ['05', 'CONTACT', 'contact'],
 ]
 
-const skills = ['HTML & CSS', 'JavaScript', 'React', 'Responsive design', 'UI implementation', 'Creative development']
+const projects = [
+  { number: '01', title: 'Project one', category: 'A closer look at the work', year: '—', tone: 'work-art--one', mark: '01' },
+  { number: '02', title: 'Project two', category: 'More work to explore', year: '—', tone: 'work-art--two', mark: '02' },
+  { number: '03', title: 'Project three', category: 'Something in progress', year: '—', tone: 'work-art--three', mark: '03' },
+]
+
+const services = [
+  { number: '01', title: 'Websites', copy: 'Clear, considered websites that help people understand what you do.' },
+  { number: '02', title: 'Web experiences', copy: 'Useful, easy-to-follow experiences that work beautifully across screens.' },
+  { number: '03', title: 'Creative development', copy: 'Thoughtful details, movement and interactions that give a website its character.' },
+  { number: '04', title: 'Ongoing support', copy: 'A steady hand to improve, update and look after your website as it grows.' },
+]
 
 function App() {
   const root = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [timecode, setTimecode] = useState('00:00:00')
-  const [progress, setProgress] = useState(0)
-  const [cursor, setCursor] = useState({ x: -100, y: -100, visible: false })
 
   useEffect(() => {
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.85 })
-    let frame
-    const tick = (time) => { lenis.raf(time * 1000); frame = requestAnimationFrame(tick) }
-    frame = requestAnimationFrame(tick)
-    lenis.on('scroll', ({ scroll, limit }) => {
-      setProgress(limit ? scroll / limit : 0)
-      const seconds = Math.floor(scroll / 38)
-      const h = String(Math.floor(seconds / 3600)).padStart(2, '0')
-      const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')
-      const s = String(seconds % 60).padStart(2, '0')
-      setTimecode(`${h}:${m}:${s}`)
-    })
-
     const ctx = gsap.context(() => {
-      gsap.from('.hero-kicker, .hero-title-line, .hero-bottom', {
-        y: 42, opacity: 0, duration: 1.05, stagger: 0.12, ease: 'power3.out', delay: 0.25
-      })
+      gsap.fromTo('.hero__eyebrow, .hero__line, .hero__meta, .hero__scroll',
+        { y: 34, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: 'power3.out', delay: 0.15 }
+      )
       gsap.utils.toArray('[data-reveal]').forEach((element) => {
-        gsap.fromTo(element, { y: 34, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
+        gsap.fromTo(element, { y: 28, opacity: 0 }, {
+          y: 0, opacity: 1, duration: 0.85, ease: 'power3.out',
           scrollTrigger: { trigger: element, start: 'top 88%', once: true }
         })
       })
     }, root)
-
-    return () => {
-      cancelAnimationFrame(frame)
-      lenis.destroy()
-      ctx.revert()
-    }
+    return () => ctx.revert()
   }, [])
 
   useEffect(() => {
-    const move = (event) => setCursor({ x: event.clientX, y: event.clientY, visible: true })
-    const leave = () => setCursor((current) => ({ ...current, visible: false }))
-    window.addEventListener('mousemove', move)
-    document.addEventListener('mouseleave', leave)
-    return () => { window.removeEventListener('mousemove', move); document.removeEventListener('mouseleave', leave) }
-  }, [])
+    document.body.classList.toggle('menu-open', menuOpen)
+    const onKey = (event) => { if (event.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.classList.remove('menu-open')
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
 
-  const copyEmail = async () => {
-    await navigator.clipboard.writeText('franklinsylva007@gmail.com')
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1800)
+  const goTo = (id) => {
+    setMenuOpen(false)
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
-  const closeMenu = () => setMenuOpen(false)
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('franklinsylva007@gmail.com')
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch {
+      window.location.href = 'mailto:franklinsylva007@gmail.com'
+    }
+  }
 
   return (
     <div className="site-shell" ref={root}>
-      <div className="film-grain" aria-hidden="true" />
-      <div className="cursor-dot" style={{ transform: `translate3d(${cursor.x}px, ${cursor.y}px, 0)`, opacity: cursor.visible ? 1 : 0 }} />
-      <div className="progress-line"><span style={{ transform: `scaleX(${progress})` }} /></div>
-      <div className="timecode">TC&nbsp; {timecode}</div>
-
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Franklin home">F<span>.</span></a>
-        <span className="header-location">PORT HARCOURT, NG</span>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
-          {menuOpen ? <X size={19} /> : <Menu size={19} />}
-        </button>
-        <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'}>
-          <a href="#work" onClick={closeMenu}>WORK <span>01</span></a>
-          <a href="#about" onClick={closeMenu}>ABOUT <span>02</span></a>
-          <a href="#contact" onClick={closeMenu}>CONTACT <span>03</span></a>
+      <div className="grain" aria-hidden="true" />
+      <header className="navbar">
+        <a className="navbar__brand" href="#top" aria-label="Franklin Sylva home">F<span>.</span></a>
+        <nav className="navbar__desktop" aria-label="Main navigation">
+          {links.slice(1).map(([number, label, id]) => <a href={`#${id}`} key={id}>{label}</a>)}
         </nav>
-        <a className="availability" href="mailto:franklinsylva007@gmail.com"><i /> AVAILABLE FOR WORK</a>
+        <div className="navbar__availability"><i /> OPEN TO OPPORTUNITIES</div>
+        <button className={menuOpen ? 'navbar__toggle is-open' : 'navbar__toggle'} onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen}>
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </header>
 
+      <div className={menuOpen ? 'menu-overlay is-visible' : 'menu-overlay'} aria-hidden={!menuOpen}>
+        <div className="menu-overlay__inner">
+          <span className="menu-overlay__eyebrow">TAKE A LOOK AROUND</span>
+          <nav aria-label="Mobile navigation">
+            {links.map(([number, label, id]) => (
+              <button key={id} onClick={() => goTo(id)}><span>{number}</span><strong>{label}</strong><ArrowUpRight /></button>
+            ))}
+          </nav>
+          <div className="menu-overlay__footer"><span>FRANKLIN SYLVA</span><span>PORT HARCOURT, NIGERIA</span><a href="mailto:franklinsylva007@gmail.com">SAY HELLO ↗</a></div>
+        </div>
+      </div>
+
       <main id="top">
-        <section className="hero section-pad">
-          <div className="hero-topline hero-kicker">
-            <span>INDEPENDENT FRONTEND DEVELOPER</span>
-            <span>BASED IN NIGERIA · 2026</span>
-          </div>
-          <div className="hero-main">
-            <div className="hero-title-wrap" aria-label="Franklin">
-              <div className="hero-title-line"><span className="hero-outline">FRANKLIN</span></div>
-              <div className="hero-title-line hero-title-second"><span>SYLVA<span className="period">.</span></span></div>
-            </div>
-            <div className="hero-aside">
-              <span className="aside-index">[ 001 — 026 ]</span>
-              <p>I turn ideas into<br />thoughtful digital<br />experiences.</p>
-              <a href="#work" className="round-link" aria-label="Explore selected work"><ArrowDownRight size={22} /></a>
+        <section className="hero section-inner">
+          <div className="hero__eyebrow"><span>FRONTEND DEVELOPER</span><span>PORT HARCOURT, NIGERIA · 2026</span></div>
+          <div className="hero__content">
+            <h1>
+              <span className="hero__line-wrap"><span className="hero__line">GOOD IDEAS</span></span>
+              <span className="hero__line-wrap"><span className="hero__line hero__line--indent">DESERVE</span></span>
+              <span className="hero__line-wrap"><span className="hero__line">GOOD <em>WORK.</em></span></span>
+            </h1>
+            <div className="hero__side">
+              <span className="hero__index">[ FRANKLIN SYLVA ]</span>
+              <p>I make websites and digital experiences that are easy to use, thoughtful and made to last.</p>
+              <a className="hero__round-link" href="#work" aria-label="Explore work"><ArrowDown /></a>
             </div>
           </div>
-          <div className="hero-image-frame">
-            <div className="image-caption"><span>FIG. 01</span><span>FRANKLIN SYLVA — PORTRAIT</span></div>
-            <div className="portrait-placeholder">
-              <div className="portrait-copy"><span>THE PERSON BEHIND THE PIXELS</span><strong>MADE OF<br /><em>MORE.</em></strong></div>
-              <div className="portrait-mark"><Asterisk size={54} strokeWidth={1} /></div>
-              <div className="portrait-foot"><span>FRANKLIN SYLVA</span><span>PORT HARCOURT, NIGERIA</span></div>
-            </div>
-          </div>
-          <div className="hero-bottom">
-            <span>SCROLL TO EXPLORE <ArrowDownRight size={15} /></span>
-            <span className="hero-note">GOOD WORK. GOOD INTENTIONS.</span>
-            <span>01 / 04</span>
-          </div>
+          <div className="hero__meta"><span>DESIGN-MINDED DEVELOPMENT</span><span>BUILT WITH CARE, FROM NIGERIA.</span></div>
+          <a className="hero__scroll" href="#about"><span>SCROLL TO EXPLORE</span><ArrowDown /></a>
+          <div className="hero__orb" aria-hidden="true"><span>F</span><Asterisk /></div>
         </section>
 
-        <section className="statement section-pad" id="about">
-          <div className="section-label" data-reveal><span>01 / A LITTLE ABOUT ME</span><span>THE APPROACH</span></div>
-          <div className="statement-content" data-reveal>
-            <p className="statement-lead">I build for the <em>feeling</em><br />as much as the function.</p>
-            <div className="statement-foot">
-              <span className="asterisk"><Asterisk size={36} strokeWidth={1} /></span>
-              <p>I'm Franklin, a frontend developer from Port Harcourt. I care about the details — how a page moves, how it feels, and how everything comes together.</p>
+        <section className="marquee" aria-label="A little about my approach">
+          <div className="marquee__track"><span>THOUGHTFUL BY DESIGN</span><Asterisk /><span>MADE TO BE USEFUL</span><Asterisk /><span>BUILT WITH CARE</span><Asterisk /><span>THOUGHTFUL BY DESIGN</span><Asterisk /><span>MADE TO BE USEFUL</span><Asterisk /></div>
+        </section>
+
+        <section className="about section-inner" id="about">
+          <div className="section-kicker" data-reveal><span>01 / A LITTLE ABOUT ME</span><span>THE PERSON BEHIND THE WORK</span></div>
+          <div className="about__grid">
+            <h2 data-reveal>I LIKE MAKING<br />THINGS <em>MAKE SENSE.</em></h2>
+            <div className="about__copy" data-reveal>
+              <span className="about__asterisk"><Asterisk /></span>
+              <p>I'm Franklin, a frontend developer based in Port Harcourt, Nigeria. I enjoy taking an idea and turning it into something people can actually use.</p>
+              <p>I care about the small things — clear words, thoughtful layouts, smooth interactions and making sure a website feels just as good on a phone as it does on a computer.</p>
+              <a href="#contact" className="text-link">LET'S TALK <ArrowUpRight /></a>
             </div>
           </div>
         </section>
 
-        <section className="work-section section-pad" id="work">
-          <div className="section-label" data-reveal><span>02 / SELECTED WORK</span><span>THE THINGS I'VE MADE</span></div>
-          <div className="work-heading" data-reveal><h2>A FEW<br /><em>GOOD</em> THINGS.</h2><span>PROJECT INDEX<br />2024 — 2026</span></div>
-          <div className="project-list">
-            {projects.map((project) => (
-              <article className={`project-card ${project.tone}`} key={project.number} data-reveal>
-                <div className="project-art">
-                  <span className="project-art-number">{project.number}</span>
-                  <span className="project-art-word">{project.number === '01' ? 'FORM' : project.number === '02' ? 'PLAY' : 'NEXT'}</span>
-                  <span className="project-art-corner">F / SYLVA</span>
+        <section className="work section-inner" id="work">
+          <div className="section-kicker" data-reveal><span>02 / SELECTED WORK</span><span>A FEW THINGS I'VE BEEN MAKING</span></div>
+          <div className="work__heading" data-reveal><h2>MADE WITH<br /><em>INTENTION.</em></h2><p>Every project starts with a question:<br />how can this work better for people?</p></div>
+          <div className="work__list">
+            {projects.map(project => (
+              <article className="work-card" key={project.number} data-reveal>
+                <div className={`work-art ${project.tone}`}>
+                  <span className="work-art__number">{project.number}</span>
+                  <span className="work-art__shape" aria-hidden="true">{project.mark}</span>
+                  <span className="work-art__caption">FRANKLIN SYLVA / SELECTED WORK</span>
                 </div>
-                <div className="project-meta">
-                  <div><span className="project-index">({project.number})</span><h3>{project.title}</h3></div>
-                  <span>{project.type}</span>
-                  <span>{project.year}</span>
-                  <span className="project-arrow"><ArrowUpRight size={19} /></span>
-                </div>
+                <div className="work-card__meta"><div><span>({project.number})</span><h3>{project.title}</h3></div><p>{project.category}</p><span className="work-card__year">{project.year}</span><ArrowUpRight /></div>
               </article>
             ))}
           </div>
-          <p className="work-footnote">MORE WORK IN THE MAKING. CHECK BACK SOON.</p>
+          <p className="work__note">PROJECT DETAILS AND CASE STUDIES WILL BE ADDED AS THEY'RE READY.</p>
         </section>
 
-        <section className="credits-section section-pad">
-          <div className="section-label" data-reveal><span>03 / THE TOOLKIT</span><span>WHAT I BRING</span></div>
-          <div className="credits-layout">
-            <h2 data-reveal>MADE WITH<br /><em>INTENTION.</em></h2>
-            <div className="skills-list" data-reveal>
-              {skills.map((skill, index) => <div className="skill-row" key={skill}><span>0{index + 1}</span><strong>{skill}</strong><ArrowUpRight size={16} /></div>)}
-            </div>
+        <section className="services section-inner" id="services">
+          <div className="section-kicker" data-reveal><span>03 / WHAT I CAN HELP WITH</span><span>THE THINGS I DO</span></div>
+          <div className="services__intro" data-reveal><h2>LET'S MAKE<br /><em>IT WORK WELL.</em></h2><p>From the first idea to the final details, I care about making the whole experience feel considered.</p></div>
+          <div className="services__grid">
+            {services.map(service => <article className="service-card" key={service.number} data-reveal><div><span>{service.number}</span><ArrowUpRight /></div><h3>{service.title}</h3><p>{service.copy}</p></article>)}
           </div>
         </section>
 
-        <section className="contact-section section-pad" id="contact">
-          <div className="section-label" data-reveal><span>04 / YOUR MOVE</span><span>THE CLOSING SCENE</span></div>
-          <div className="contact-main" data-reveal>
-            <span className="contact-kicker">HAVE SOMETHING IN MIND?</span>
-            <h2>LET'S MAKE<br /><em>IT MATTER.</em></h2>
-            <button className="email-button" onClick={copyEmail}><span>{copied ? 'EMAIL COPIED' : 'FRANKLINSYLVA007@GMAIL.COM'}</span>{copied ? <Check size={18} /> : <Copy size={18} />}</button>
-          </div>
-          <div className="contact-bottom">
-            <a href="tel:07040860338">CALL / 070 4080 60338 <ArrowUpRight size={14} /></a>
-            <a href="mailto:franklinsylva007@gmail.com">SEND AN EMAIL <ArrowUpRight size={14} /></a>
-            <a href="#top">BACK TO TOP <ArrowUpRight size={14} /></a>
-          </div>
+        <section className="contact section-inner" id="contact">
+          <div className="section-kicker" data-reveal><span>04 / GET IN TOUCH</span><span>GOOD THINGS START WITH A CONVERSATION</span></div>
+          <div className="contact__main" data-reveal><span>HAVE AN IDEA OR A PROJECT?</span><h2>LET'S TALK<br /><em>ABOUT IT.</em></h2><button className="contact__email" onClick={copyEmail}><span>{copied ? 'EMAIL COPIED' : 'FRANKLINSYLVA007@GMAIL.COM'}</span>{copied ? <Check /> : <Copy />}</button></div>
+          <div className="contact__bottom"><a href="tel:07040860338">CALL / 07040860338 <ArrowUpRight /></a><a href="mailto:franklinsylva007@gmail.com">SEND AN EMAIL <ArrowUpRight /></a><a href="#top">BACK TO TOP <ArrowUpRight /></a></div>
         </section>
       </main>
 
-      <footer className="site-footer section-pad">
-        <span>© FRANKLIN SYLVA 2026</span>
-        <span>DESIGNED WITH INTENTION · BUILT WITH CARE</span>
-        <a href="#top">FS<span>.</span></a>
-      </footer>
+      <footer className="footer section-inner"><a href="#top">F<span>.</span></a><span>FRANKLIN SYLVA · FRONTEND DEVELOPER</span><span>PORT HARCOURT, NIGERIA</span><span>© {new Date().getFullYear()}</span></footer>
     </div>
   )
 }
