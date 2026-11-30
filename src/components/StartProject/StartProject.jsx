@@ -1,154 +1,180 @@
 import { useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import "./StartProject.css";
 
+const steps = [
+  {
+    eyebrow: "01 / THE PROJECT",
+    title: "What are you looking to build?",
+    subtitle: "Choose what best describes your project.",
+    type: "single",
+    key: "service",
+    options: ["Website", "Web application", "E-commerce website", "AI integration", "Website + AI integration", "Something else"],
+  },
+  {
+    eyebrow: "02 / THE GOAL",
+    title: "What should it help you achieve?",
+    subtitle: "Select all that apply.",
+    type: "multiple",
+    key: "goals",
+    options: ["Reach more customers", "Grow my business", "Showcase my work", "Improve an existing product", "Automate a process", "Bring a new idea to life"],
+  },
+  {
+    eyebrow: "03 / THE STAGE",
+    title: "Where are you right now?",
+    subtitle: "There's no wrong answer.",
+    type: "single",
+    key: "stage",
+    options: ["I have a clear plan", "I have an idea to explore", "I need help figuring it out", "I'm improving something existing"],
+  },
+  {
+    eyebrow: "04 / THE TIMELINE",
+    title: "When would you like to start?",
+    subtitle: "A rough estimate is perfect.",
+    type: "single",
+    key: "timeline",
+    options: ["As soon as possible", "Within a month", "In 1–3 months", "Just exploring for now"],
+  },
+];
+
+const initialAnswers = { service: "", goals: [], stage: "", timeline: "", name: "", email: "", details: "" };
+
 function StartProject() {
-  const [status, setStatus] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [answers, setAnswers] = useState(initialAnswers);
+  const [step, setStep] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const current = steps[step];
+  const isContactStep = step === steps.length;
 
-  async function submit(e) {
-    e.preventDefault();
-    setStatus("");
-    setSubmitting(true);
+  function choose(value) {
+    if (current.type === "multiple") {
+      setAnswers(previous => ({
+        ...previous,
+        goals: previous.goals.includes(value)
+          ? previous.goals.filter(item => item !== value)
+          : [...previous.goals, value],
+      }));
+      return;
+    }
+    setAnswers(previous => ({ ...previous, [current.key]: value }));
+  }
 
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+  function canContinue() {
+    if (isContactStep) return Boolean(answers.name.trim()) && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(answers.email);
+    return current.type === "multiple" ? answers.goals.length > 0 : Boolean(answers[current.key]);
+  }
 
-    const inquiry = {
-      name: formData.get("name")?.toString().trim(),
-      email: formData.get("email")?.toString().trim(),
-      project_type: formData.get("type")?.toString().trim(),
-      budget: formData.get("budget")?.toString().trim(),
-      timeline: formData.get("timeline")?.toString().trim(),
-      description: formData.get("description")?.toString().trim(),
-      details: formData.get("details")?.toString().trim() || null,
-    };
+  function goHome(event) {
+    event.preventDefault();
+    window.history.pushState({}, "", "/");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    window.scrollTo(0, 0);
+  }
 
-    const subject = encodeURIComponent("Project enquiry from " + inquiry.name);
+  function submit(event) {
+    event.preventDefault();
+    const subject = encodeURIComponent("Project enquiry — " + answers.name);
     const body = encodeURIComponent(
-      "Name: " + inquiry.name + "\n" +
-      "Email: " + inquiry.email + "\n" +
-      "Project type: " + inquiry.project_type + "\n" +
-      "Budget: " + inquiry.budget + "\n" +
-      "Timeline: " + inquiry.timeline + "\n\n" +
-      "Project details:\n" + inquiry.description + "\n\n" +
-      "Additional notes:\n" + (inquiry.details || "None")
+      "Name: " + answers.name +
+      "\\nEmail: " + answers.email +
+      "\\nProject: " + answers.service +
+      "\\nGoals: " + answers.goals.join(", ") +
+      "\\nStage: " + answers.stage +
+      "\\nTimeline: " + answers.timeline +
+      "\\n\\nProject details: " + (answers.details || "Not provided")
     );
+    setSubmitted(true);
     window.location.href = "mailto:franklinsylva007@gmail.com?subject=" + subject + "&body=" + body;
-    setStatus("Your email app is opening with the project details. Please send the message from there.");
-    setSubmitting(false);
   }
 
   return (
-    <main className="start-project">
-      <div className="section-inner">
-        <a className="start-project__back" href="/">
-          <svg className="start-project__back-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> BACK TO PORTFOLIO
+    <main className="start-project-page">
+      <header className="project-nav">
+        <a href="/" onClick={goHome} className="project-nav__brand" aria-label="Franklin Sylva home">
+          <span className="project-nav__mark">F</span>
+          <span>FRANKLIN SYLVA</span>
         </a>
+        <a href="/" onClick={goHome} className="project-nav__back"><ArrowLeft size={15} /> BACK TO PORTFOLIO</a>
+      </header>
 
-        <div className="start-project__intro">
-          <span className="section-kicker">START A PROJECT</span>
-          <h1>
-            NEED A WEBSITE?
-            <br />
-            <em>LET'S BUILD IT.</em>
-          </h1>
-          <p>
-            Tell me a little about what you have in mind, who it's for and what you'd like the website to help you do. I'll take a look and get back to you.
-          </p>
-        </div>
+      <section className="project-intro">
+        <span className="project-eyebrow">FRANKLIN SYLVA / PROJECT ENQUIRY</span>
+        <h1><span className="project-title-line">HAVE A PROJECT</span><span className="project-title-line">IN MIND?</span></h1>
+      </section>
 
-        <form className="start-project__form" onSubmit={submit}>
-          <div className="start-project__row">
-            <label>
-              YOUR NAME
-              <input name="name" required placeholder="Your name" />
-            </label>
+      <section className="project-content">
+        <section className="project-wizard" aria-live="polite">
+          {submitted ? (
+            <div className="project-success">
+              <span className="project-success__icon"><Check size={24} /></span>
+              <span className="project-label">ENQUIRY READY</span>
+              <h2>THANK YOU<span>.</span></h2>
+              <p>Your email app should open with your project details. Please send the prepared message to complete your enquiry.</p>
+              <a href="/" onClick={goHome}>BACK TO PORTFOLIO <ArrowUpRight size={17} /></a>
+            </div>
+          ) : (
+            <>
+              <div className="project-wizard__top">
+                <span className="project-label">{isContactStep ? "05 / YOUR DETAILS" : current.eyebrow}</span>
+                <span className="project-wizard__count">{step + 1} / 5</span>
+              </div>
+              <div className="project-progress" aria-label={"Step " + (step + 1) + " of 5"}>
+                <span style={{ width: ((step + 1) / 5) * 100 + "%" }} />
+              </div>
 
-            <label>
-              EMAIL ADDRESS
-              <input
-                name="email"
-                type="email"
-                required
-                placeholder="you@example.com"
-              />
-            </label>
-          </div>
+              <div key={step} className="project-wizard__body">
+                {isContactStep ? (
+                  <>
+                    <h2>Where can Franklin reach you<span>?</span></h2>
+                    <p className="project-wizard__subtitle">Just your details and a little more about the idea.</p>
+                    <form className="project-wizard__form" onSubmit={submit}>
+                      <label>Your name
+                        <input value={answers.name} onChange={event => setAnswers(previous => ({ ...previous, name: event.target.value }))} placeholder="Full name" autoComplete="name" required />
+                      </label>
+                      <label>Email address
+                        <input type="email" value={answers.email} onChange={event => setAnswers(previous => ({ ...previous, email: event.target.value }))} placeholder="you@example.com" autoComplete="email" required />
+                      </label>
+                      <label>Anything else? <span className="project-optional">OPTIONAL</span>
+                        <textarea value={answers.details} onChange={event => setAnswers(previous => ({ ...previous, details: event.target.value }))} placeholder="A few details, useful links, or anything else I should know..." rows="3" />
+                      </label>
+                      <div className="project-wizard__actions">
+                        <button type="button" className="project-back-button" onClick={() => setStep(step - 1)}><ArrowLeft size={16} /> BACK</button>
+                        <button type="submit" className="project-continue" disabled={!canContinue()}>SEND ENQUIRY <ArrowUpRight size={17} /></button>
+                      </div>
+                    </form>
+                  </>
+                ) : (
+                  <>
+                    <h2>{current.title}</h2>
+                    <p className="project-wizard__subtitle">{current.subtitle}</p>
+                    <div className="project-options">
+                      {current.options.map(option => {
+                        const selected = current.type === "multiple" ? answers.goals.includes(option) : answers[current.key] === option;
+                        return (
+                          <button key={option} type="button" className={"project-option" + (selected ? " is-selected" : "")} aria-pressed={selected} onClick={() => choose(option)}>
+                            <span>{option}</span>
+                            {selected && <Check size={16} />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="project-wizard__actions">
+                      <button type="button" className="project-back-button" onClick={() => setStep(step - 1)} disabled={step === 0}><ArrowLeft size={16} /> BACK</button>
+                      <button type="button" className="project-continue" disabled={!canContinue()} onClick={() => setStep(step + 1)}>CONTINUE <ArrowRight size={17} /></button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+      </section>
 
-          <div className="start-project__row">
-            <label>
-              PROJECT TYPE
-              <select name="type" defaultValue="" required>
-                <option value="" disabled>
-                  Select one
-                </option>
-                <option>Website</option>
-                <option>Web Application</option>
-                <option>E-commerce Website</option>
-                <option>AI Integration</option>
-                <option>Website + AI Integration</option>
-                <option>Other</option>
-              </select>
-            </label>
-
-            <label>
-              BUDGET RANGE
-              <select name="budget" defaultValue="" required>
-                <option value="" disabled>
-                  Select a range
-                </option>
-                <option>₦150k — ₦300k</option>
-                <option>₦300k — ₦500k</option>
-                <option>₦500k — ₦1m</option>
-                <option>₦1m+</option>
-                <option>I'm not sure yet</option>
-              </select>
-            </label>
-          </div>
-
-          <label>
-            TIMELINE
-            <select name="timeline" defaultValue="Flexible">
-              <option>As soon as possible</option>
-              <option>2 — 4 weeks</option>
-              <option>1 — 2 months</option>
-              <option>2+ months</option>
-              <option>Flexible</option>
-            </select>
-          </label>
-
-          <label>
-            DESCRIBE THE PROJECT
-            <textarea
-              name="description"
-              required
-              placeholder="What are you building? Who is it for? What should it help people do?"
-            />
-          </label>
-
-          <label>
-            ANYTHING ELSE? <span className="optional">(optional)</span>
-            <textarea
-              name="details"
-              placeholder="References, existing ideas, features, links, or anything I should know."
-            />
-          </label>
-
-          <button type="submit" disabled={submitting}>
-            {submitting ? "SENDING..." : "CONTINUE WITH EMAIL"}
-            <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-          </button>
-
-          {status && <p className="start-project__status">{status}</p>}
-
-          <div className="start-project__email">
-            <span>DON'T LIKE FORMS?</span>
-            <a href="mailto:franklinsylva007@gmail.com">
-              SEND AN EMAIL <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
-            </a>
-          </div>
-        </form>
-      </div>
+      <footer className="project-footer">
+        <a href="/" onClick={goHome} className="project-footer__brand"><span className="project-footer__mark">F</span><span>FRANKLIN SYLVA</span></a>
+        <span>FRONTEND DEVELOPER · DIGITAL EXPERIENCES</span>
+        <a href="/" onClick={event => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>BACK TO TOP ↑</a>
+      </footer>
     </main>
   );
 }
