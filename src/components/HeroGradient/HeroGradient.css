@@ -1,0 +1,87 @@
+.hero-gradient{
+  position:absolute!important;
+  z-index:0!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+  overflow:hidden!important;
+  background:#000;
+  pointer-events:none;
+}
+
+.hero-gradient .color-bends-container{
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:1!important;
+}
+
+.hero-gradient .color-bends-container canvas{
+  position:absolute!important;
+  top:0!important;
+  left:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+
+/* Black veil directly under the hero copy. */
+.hero-gradient__left-fade{
+  position:absolute!important;
+  z-index:2!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  pointer-events:none;
+  background:linear-gradient(
+    90deg,
+    #000 0%,
+    rgba(0,0,0,.96) 10%,
+    rgba(0,0,0,.86) 25%,
+    rgba(0,0,0,.62) 42%,
+    rgba(0,0,0,.22) 62%,
+    rgba(0,0,0,0) 78%
+  );
+}
+
+.hero-gradient__bottom-fade{
+  position:absolute!important;
+  z-index:3!important;
+  inset:0!important;
+  pointer-events:none;
+  background:linear-gradient(
+    180deg,
+    transparent 55%,
+    rgba(0,0,0,.12) 72%,
+    rgba(0,0,0,.55) 91%,
+    #000 100%
+  );
+}
+
+@media(max-width:70rem){
+  .hero-gradient__left-fade{
+    background:linear-gradient(
+      90deg,
+      #000 0%,
+      rgba(0,0,0,.97) 12%,
+      rgba(0,0,0,.88) 28%,
+      rgba(0,0,0,.62) 48%,
+      rgba(0,0,0,.2) 72%,
+      transparent 100%
+    );
+  }
+}
